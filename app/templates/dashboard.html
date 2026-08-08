@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="text-center">
+        <h2 class="text-3xl font-bold neon-text">Welcome to Hospital Management System</h2>
+        <p class="text-white/60 mt-2">Secure and efficient healthcare management</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Medicine Count -->
+        <div class="glass-card p-6 hover:shadow-xl transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-semibold text-white/80">Total Medicines</h3>
+                    <p class="text-3xl font-bold neon-text" id="medicine-count">0</p>
+                </div>
+                <div class="h-12 w-12 bg-cyan-400/20 rounded-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-2a6 6 0 00-9-3.5V19a3 3 0 01-5.832.016M15 9a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supplier Count -->
+        <div class="glass-card p-6 hover:shadow-xl transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-semibold text-white/80">Total Suppliers</h3>
+                    <p class="text-3xl font-bold neon-text" id="supplier-count">0</p>
+                </div>
+                <div class="h-12 w-12 bg-pink-500/20 rounded-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-pink-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5s-3.332.477-4.5 1.053C4.123 6.477 3 8.063 3 9.753v10.248c0 .938.356 1.793.902 2.445l8 5.997a11.977 11.977 0 002.168-.294l1.48-.878a3 3 0 103.96 4.866l-1.48.878a11.955 11.955 0 00-4.617-.216 12.008 12.008 0 01-4.414-4.874V17.25c-.731-.41-1.284-.995-1.596-1.71l-1.167-3.198a60.112 60.112 0 00-.488-1.226M15 9a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Count -->
+        <div class="glass-card p-6 hover:shadow-xl transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-semibold text-white/80">Total Patients</h3>
+                    <p class="text-3xl font-bold neon-text" id="patient-count">0</p>
+                </div>
+                <div class="h-12 w-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-2a6 6 0 00-9-3.5V19a3 3 0 01-5.832.016M15 9a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bill Count -->
+        <div class="glass-card p-6 hover:shadow-xl transition-shadow">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-semibold text-white/80">Total Bills</h3>
+                    <p class="text-3xl font-bold neon-text" id="bill-count">0</p>
+                </div>
+                <div class="h-12 w-12 bg-cyan-400/20 rounded-lg flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2-1.343-2-3-2zm0 10c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2-1.343-2-3-2z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card p-6">
+        <h3 class="text-xl font-semibold mb-4 neon-text">Low Stock Medicines</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full table-glass">
+                <thead>
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Medicine Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Batch Number</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Quantity in Stock</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Expiry Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="low-stock-table">
+                    <!-- Rows will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Fetch dashboard statistics
+    async function fetchDashboardStats() {
+        try {
+            const response = await fetch('/api/dashboard/stats');
+            const data = await response.json();
+            
+            // Update the counts
+            document.getElementById('medicine-count').textContent = data.total_medicines;
+            document.getElementById('supplier-count').textContent = data.total_suppliers;
+            document.getElementById('patient-count').textContent = data.total_patients;
+            document.getElementById('bill-count').textContent = data.total_bills;
+            
+            // Fetch low stock medicines
+            fetchLowStockMedicines();
+        } catch (error) {
+            console.error('Error fetching dashboard stats:', error);
+        }
+    }
+
+    // Fetch low stock medicines
+    async function fetchLowStockMedicines() {
+        try {
+            const response = await fetch('/api/medicines');
+            const medicines = await response.json();
+            
+            // Filter for low stock (quantity < 10)
+            const lowStockMedicines = medicines.filter(m => m.quantity_in_stock < 10);
+            
+            const tableBody = document.getElementById('low-stock-table');
+            tableBody.innerHTML = '';
+            
+            if (lowStockMedicines.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="px-6 py-4 text-center text-white/50">No low stock medicines</td></tr>';
+                return;
+            }
+            
+            lowStockMedicines.forEach(medicine => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">${medicine.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${medicine.batch_number || 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${medicine.quantity_in_stock}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${medicine.expiry_date ? new Date(medicine.expiry_date).toLocaleDateString() : 'N/A'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <button class="btn-primary btn-sm mr-2" onclick="window.location.href='/medicines'">View</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        } catch (error) {
+            console.error('Error fetching low stock medicines:', error);
+        }
+    }
+
+    // Fetch and display data when the page loads
+    document.addEventListener('DOMContentLoaded', fetchDashboardStats);
+</script>
+{% endblock %}

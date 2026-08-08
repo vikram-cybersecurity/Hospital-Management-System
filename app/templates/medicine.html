@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Medicine Management - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <h2 class="text-2xl font-bold neon-text">Medicine Management</h2>
+        <button id="addMedicineBtn" class="neon-button px-6 py-2 mt-4 md:mt-0">
+            Add New Medicine
+        </button>
+    </div>
+
+    <!-- Medicine Form (Modal) -->
+    <div id="medicineModal" class="fixed inset-0 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="bg-black/80 backdrop-blur-md border border-white/20 rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+            <form id="medicineForm" class="space-y-4">
+                <div class="space-y-2">
+                    <label for="medicineName" class="block text-sm font-medium text-white/80">Medicine Name</label>
+                    <input type="text" id="medicineName" name="name" required class="neon-input w-full" placeholder="Enter medicine name">
+                </div>
+                <div class="space-y-2">
+                    <label for="description" class="block text-sm font-medium text-white/80">Description</label>
+                    <textarea id="description" name="description" rows="3" class="neon-input w-full" placeholder="Enter description"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="batchNumber" class="block text-sm font-medium text-white/80">Batch Number</label>
+                        <input type="text" id="batchNumber" name="batch_number" class="neon-input w-full" placeholder="Batch number">
+                    </div>
+                    <div>
+                        <label for="expiryDate" class="block text-sm font-medium text-white/80">Expiry Date</label>
+                        <input type="date" id="expiryDate" name="expiry_date" class="neon-input w-full">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="quantity" class="block text-sm font-medium text-white/80">Quantity in Stock</label>
+                        <input type="number" id="quantity" name="quantity_in_stock" class="neon-input w-full" min="0" placeholder="Quantity">
+                    </div>
+                    <div>
+                        <label for="unitPrice" class="block text-sm font-medium text-white/80">Unit Price ($)</label>
+                        <input type="number" id="unitPrice" name="unit_price" class="neon-input w-full" step="0.01" min="0" placeholder="Price">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label for="supplierId" class="block text-sm font-medium text-white/80">Supplier</label>
+                    <select id="supplierId" name="supplier_id" class="neon-input w-full">
+                        <option value="">Select Supplier</option>
+                    </select>
+                </div>
+                <input type="hidden" id="medicineId" name="id">
+                <div class="flex justify-end space-x-3">
+                    <button type="button" id="cancelBtn" class="btn-secondary px-4 py-2">Cancel</button>
+                    <button type="submit" id="submitBtn" class="neon-button px-6 py-2">Save Medicine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Medicines Table -->
+    <div class="glass-card p-6">
+        <div class="overflow-x-auto">
+            <table class="min-w-full table-glass">
+                <thead>
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Medicine Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Batch Number</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Expiry Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Quantity</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Unit Price ($)</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Supplier</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-white/50 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="medicinesTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const medicineModal = document.getElementById('medicineModal');
+    const medicineForm = document.getElementById('medicineForm');
+    const addMedicineBtn = document.getElementById('addMedicineBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const medicineIdInput = document.getElementById('medicineId');
+    const submitBtn = document.getElementById('submitBtn');
+    const medicinesTableBody = document.getElementById('medicinesTableBody');
+    const supplierSelect = document.getElementById('supplierId');
+
+    let isEditMode = false;
+    let currentMedicineId = null;
+    let suppliers = [];
+
+    async function initPage() {
+        await loadSuppliers();
+        await loadMedicines();
+        setupEventListeners();
+    }
+
+    async function loadSuppliers() {
+        try {
+            const response = await fetch('/api/suppliers');
+            suppliers = await response.json();
+            supplierSelect.innerHTML = '<option value="">Select Supplier</option>';
+            suppliers.forEach(supplier => {
+                const option = document.createElement('option');
+                option.value = supplier.id;
+                option.textContent = supplier.name;
+                supplierSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error loading suppliers:', error);
+            showError('Failed to load suppliers');
+        }
+    }
+
+    async function loadMedicines() {
+        try {
+            const response = await fetch('/api/medicines');
+            const medicines = await response.json();
+            renderMedicinesTable(medicines);
+        } catch (error) {
+            console.error('Error loading medicines:', error);
+            showError('Failed to load medicines');
+        }
+    }
+
+    function renderMedicinesTable(medicines) {
+        medicinesTableBody.innerHTML = '';
+        if (medicines.length === 0) {
+            medicinesTableBody.innerHTML = '<tr><td colspan="7" class="px-6 py-4 text-center text-white/50">No medicines found. Click "Add New Medicine" to get started.</td></tr>';
+            return;
+        }
+
+        medicines.forEach(medicine => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td class="px-6 py-4 whitespace-nowrap">' + medicine.name + '</td><td class="px-6 py-4 whitespace-nowrap">' + (medicine.batch_number || 'N/A') + '</td><td class="px-6 py-4 whitespace-nowrap">' + (medicine.expiry_date ? new Date(medicine.expiry_date).toLocaleDateString() : 'N/A') + '</td><td class="px-6 py-4 whitespace-nowrap">' + medicine.quantity_in_stock + '</td><td class="px-6 py-4 whitespace-nowrap">$' + parseFloat(medicine.unit_price || 0).toFixed(2) + '</td><td class="px-6 py-4 whitespace-nowrap">' + (getSupplierName(medicine.supplier_id) || 'N/A') + '</td><td class="px-6 py-4 whitespace-nowrap text-sm flex space-x-2"><button class="btn-primary btn-sm edit-btn" data-id="' + medicine.id + '">Edit</button><button class="btn-danger btn-sm delete-btn" data-id="' + medicine.id + '">Delete</button></td>';
+            medicinesTableBody.appendChild(tr);
+        });
+
+        document.querySelectorAll('.edit-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => editMedicine(e.target.dataset.id));
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => deleteMedicine(e.target.dataset.id));
+        });
+    }
+
+    function getSupplierName(supplierId) {
+        if (!supplierId) return null;
+        const supplier = suppliers.find(s => s.id == supplierId);
+        return supplier ? supplier.name : null;
+    }
+
+    function openAddMedicineModal() {
+        isEditMode = false;
+        medicineIdInput.value = '';
+        medicineForm.reset();
+        submitBtn.textContent = 'Save Medicine';
+        medicineModal.classList.remove('hidden');
+    }
+
+    async function editMedicine(id) {
+        isEditMode = true;
+        currentMedicineId = id;
+        try {
+            const response = await fetch('/api/medicines/' + id);
+            const medicine = await response.json();
+            medicineIdInput.value = medicine.id;
+            document.getElementById('medicineName').value = medicine.name;
+            document.getElementById('description').value = medicine.description || '';
+            document.getElementById('batchNumber').value = medicine.batch_number || '';
+            document.getElementById('expiryDate').value = medicine.expiry_date ? new Date(medicine.expiry_date).toISOString().split('T')[0] : '';
+            document.getElementById('quantity').value = medicine.quantity_in_stock;
+            document.getElementById('unitPrice').value = medicine.unit_price || '';
+            document.getElementById('supplierId').value = medicine.supplier_id || '';
+            submitBtn.textContent = 'Update Medicine';
+            medicineModal.classList.remove('hidden');
+        } catch (error) {
+            console.error('Error fetching medicine:', error);
+            showError('Failed to load medicine details');
+        }
+    }
+
+    async function deleteMedicine(id) {
+        if (!confirm('Are you sure you want to delete this medicine?')) {
+            return;
+        }
+        try {
+            const response = await fetch('/api/medicines/' + id, { method: 'DELETE' });
+            if (response.ok) {
+                showSuccess('Medicine deleted successfully');
+                await loadMedicines();
+            } else {
+                throw new Error('Failed to delete medicine');
+            }
+        } catch (error) {
+            console.error('Error deleting medicine:', error);
+            showError('Failed to delete medicine');
+        }
+    }
+
+    medicineForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = isEditMode ? 'Updating...' : 'Saving...';
+
+        try {
+            const medicineData = {
+                name: document.getElementById('medicineName').value,
+                description: document.getElementById('description').value,
+                batch_number: document.getElementById('batchNumber').value,
+                expiry_date: document.getElementById('expiryDate').value,
+                quantity_in_stock: parseInt(document.getElementById('quantity').value),
+                unit_price: parseFloat(document.getElementById('unitPrice').value),
+                supplier_id: parseInt(document.getElementById('supplierId').value) || null
+            };
+
+            let response;
+            if (isEditMode) {
+                response = await fetch('/api/medicines/' + currentMedicineId, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(medicineData)
+                });
+            } else {
+                response = await fetch('/api/medicines', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(medicineData)
+                });
+            }
+
+            if (response.ok) {
+                showSuccess('Medicine saved successfully');
+                medicineModal.classList.add('hidden');
+                await loadMedicines();
+            } else {
+                const errorData = await response.json();
+                throw new Error(errorData.message || 'Failed to save medicine');
+            }
+        } catch (error) {
+            console.error('Error saving medicine:', error);
+            showError(error.message || 'Failed to save medicine');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEditMode ? 'Update Medicine' : 'Save Medicine';
+        }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        medicineModal.classList.add('hidden');
+        medicineForm.reset();
+    });
+
+    addMedicineBtn.addEventListener('click', openAddMedicineModal);
+
+    window.addEventListener('click', (e) => {
+        if (e.target === medicineModal) {
+            medicineModal.classList.add('hidden');
+            medicineForm.reset();
+        }
+    });
+
+    function showSuccess(message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'fixed top-4 right-4 bg-green-500/20 text-green-400 border border-green-500/30 p-4 rounded-lg';
+        alertDiv.textContent = message;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => { alertDiv.remove(); }, 3000);
+    }
+
+    function showError(message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'fixed top-4 right-4 bg-red-500/20 text-red-400 border border-red-500/30 p-4 rounded-lg';
+        alertDiv.textContent = message;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => { alertDiv.remove(); }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', initPage);
+</script>
+{% endblock %}

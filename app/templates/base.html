@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management System{% endblock %}</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom styles for glassmorphism and neon effects -->
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, rgba(30, 60, 114, 0.8), rgba(30, 60, 114, 0.1)),
+                           radial-gradient(circle at bottom right, rgba(30, 60, 114, 0.8), rgba(30, 60, 114, 0.1));
+            --neon-pink: #ff00ff;
+            --neon-blue: #00ffff;
+            --neon-purple: #8a2be2;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--glass-shadow);
+            border-radius: 16px;
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+        }
+        .neon-button {
+            background: linear-gradient(45deg, var(--neon-pink), var(--neon-blue));
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 15px var(--neon-pink);
+            transition: all 0.3s ease;
+        }
+        .neon-button:hover {
+            box-shadow: 0 0 25px var(--neon-blue), 0 0 35px var(--neon-pink);
+            transform: scale(1.05);
+        }
+        .neon-input {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0.75rem;
+            color: white;
+            backdrop-filter: blur(5px);
+        }
+        .neon-input:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        .table-glass {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(5px);
+        }
+        .table-glass th {
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .neon-text {
+            text-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-pink);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, var(--neon-pink), var(--neon-blue));
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 0 15px var(--neon-pink);
+            transform: scale(1.02);
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #ff4444, #ff0000);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-danger:hover {
+            box-shadow: 0 0 15px #ff4444;
+            transform: scale(1.02);
+        }
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+        }
+        .mr-2 { margin-right: 0.5rem; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <header class="bg-black/50 backdrop-blur-sm border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="h-8 w-8 bg-gradient-to-r from-cyan-400 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold text-xs">
+                    HMS
+                </div>
+                <h1 class="text-2xl font-bold neon-text">Hospital Management System</h1>
+            </div>
+            <nav class="flex items-center space-x-4">
+                <a href="/medicines" class="neon-button px-4">Manage Medicines</a>
+                <a href="/patients" class="btn-secondary">Patients</a>
+                <a href="/suppliers" class="btn-secondary">Suppliers</a>
+                <a href="/billing" class="btn-secondary">Billing</a>
+                <a href="/prescriptions" class="btn-secondary">Prescriptions</a>
+                <a href="/dispenses" class="btn-secondary">Dispensing</a>
+                <a href="/purchase-orders" class="btn-secondary">Purchase Orders</a>
+                <a href="/dashboard" class="btn-secondary">Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 container mx-auto px-4 py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="mb-4 p-4 rounded-lg {{ 'bg-green-500/20 text-green-400 border-green-500/30' if category=='success' else 'bg-red-500/20 text-red-400 border-red-500/30' }} border">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-black/50 backdrop-blur-sm border-t border-white/10 py-6 text-center text-white/50">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2025 Hospital Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
